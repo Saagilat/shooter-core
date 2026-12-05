@@ -1,0 +1,432 @@
+{
+  "head": {
+    "radius_m": 0.12,
+    "joint": "head",
+    "damage_class": "head"
+  },
+  "joints": {
+    "head": [
+      0.0,
+      1.65,
+      0.0
+    ],
+    "neck_top": [
+      0.0,
+      1.56,
+      0.0
+    ],
+    "neck_base": [
+      0.0,
+      1.47,
+      0.0
+    ],
+    "spine": [
+      0.0,
+      1.05,
+      0.0
+    ],
+    "pelvis_bottom": [
+      0.0,
+      0.82,
+      0.0
+    ],
+    "shoulder_l": [
+      -0.22,
+      1.42,
+      0.0
+    ],
+    "elbow_l": [
+      -0.27,
+      1.13,
+      0.0
+    ],
+    "wrist_l": [
+      -0.3,
+      0.86,
+      0.0
+    ],
+    "hand_l": [
+      -0.3,
+      0.8,
+      0.06
+    ],
+    "shoulder_r": [
+      0.22,
+      1.42,
+      0.0
+    ],
+    "elbow_r": [
+      0.27,
+      1.13,
+      0.0
+    ],
+    "wrist_r": [
+      0.3,
+      0.86,
+      0.0
+    ],
+    "hand_r": [
+      0.3,
+      0.8,
+      0.06
+    ],
+    "hip_l": [
+      -0.11,
+      0.9,
+      0.0
+    ],
+    "knee_l": [
+      -0.12,
+      0.5,
+      0.03
+    ],
+    "ankle_l": [
+      -0.12,
+      0.09,
+      0.0
+    ],
+    "heel_l": [
+      -0.12,
+      0.05,
+      -0.06
+    ],
+    "toe_l": [
+      -0.12,
+      0.05,
+      0.16
+    ],
+    "hip_r": [
+      0.11,
+      0.9,
+      0.0
+    ],
+    "knee_r": [
+      0.12,
+      0.5,
+      0.03
+    ],
+    "ankle_r": [
+      0.12,
+      0.09,
+      0.0
+    ],
+    "heel_r": [
+      0.12,
+      0.05,
+      -0.06
+    ],
+    "toe_r": [
+      0.12,
+      0.05,
+      0.16
+    ]
+  },
+  "parts": [
+    {
+      "name": "neck",
+      "a": "neck_base",
+      "b": "neck_top",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.055
+        }
+      },
+      "damage_class": "torso"
+    },
+    {
+      "name": "chest",
+      "a": "spine",
+      "b": "neck_base",
+      "shape": {
+        "round_box": {
+          "half_width_m": 0.19,
+          "half_depth_m": 0.11,
+          "radius_m": 0.05
+        }
+      },
+      "damage_class": "torso"
+    },
+    {
+      "name": "pelvis",
+      "a": "pelvis_bottom",
+      "b": "spine",
+      "shape": {
+        "round_box": {
+          "half_width_m": 0.17,
+          "half_depth_m": 0.12,
+          "radius_m": 0.05
+        }
+      },
+      "damage_class": "torso"
+    },
+    {
+      "name": "upper_arm_l",
+      "a": "shoulder_l",
+      "b": "elbow_l",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.055
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "forearm_l",
+      "a": "elbow_l",
+      "b": "wrist_l",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.045
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "hand_l",
+      "a": "wrist_l",
+      "b": "hand_l",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.04
+        }
+      },
+      "damage_class": "hand"
+    },
+    {
+      "name": "upper_arm_r",
+      "a": "shoulder_r",
+      "b": "elbow_r",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.055
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "forearm_r",
+      "a": "elbow_r",
+      "b": "wrist_r",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.045
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "hand_r",
+      "a": "wrist_r",
+      "b": "hand_r",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.04
+        }
+      },
+      "damage_class": "hand"
+    },
+    {
+      "name": "thigh_l",
+      "a": "hip_l",
+      "b": "knee_l",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.09
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "calf_l",
+      "a": "knee_l",
+      "b": "ankle_l",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.07
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "foot_l",
+      "a": "heel_l",
+      "b": "toe_l",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.05
+        }
+      },
+      "damage_class": "foot"
+    },
+    {
+      "name": "thigh_r",
+      "a": "hip_r",
+      "b": "knee_r",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.09
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "calf_r",
+      "a": "knee_r",
+      "b": "ankle_r",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.07
+        }
+      },
+      "damage_class": "limb"
+    },
+    {
+      "name": "foot_r",
+      "a": "heel_r",
+      "b": "toe_r",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.05
+        }
+      },
+      "damage_class": "foot"
+    }
+  ],
+  "joint_balls": [
+    {
+      "joint": "spine",
+      "radius_m": 0.12,
+      "damage_class": "torso"
+    },
+    {
+      "joint": "pelvis_bottom",
+      "radius_m": 0.08,
+      "damage_class": "torso"
+    },
+    {
+      "joint": "neck_base",
+      "radius_m": 0.07,
+      "damage_class": "torso"
+    },
+    {
+      "joint": "neck_top",
+      "radius_m": 0.055,
+      "damage_class": "torso"
+    },
+    {
+      "joint": "shoulder_l",
+      "radius_m": 0.07,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "shoulder_r",
+      "radius_m": 0.07,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "elbow_l",
+      "radius_m": 0.055,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "elbow_r",
+      "radius_m": 0.055,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "wrist_l",
+      "radius_m": 0.05,
+      "damage_class": "hand"
+    },
+    {
+      "joint": "wrist_r",
+      "radius_m": 0.05,
+      "damage_class": "hand"
+    },
+    {
+      "joint": "hand_l",
+      "radius_m": 0.04,
+      "damage_class": "hand"
+    },
+    {
+      "joint": "hand_r",
+      "radius_m": 0.04,
+      "damage_class": "hand"
+    },
+    {
+      "joint": "hip_l",
+      "radius_m": 0.1,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "hip_r",
+      "radius_m": 0.1,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "knee_l",
+      "radius_m": 0.08,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "knee_r",
+      "radius_m": 0.08,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "ankle_l",
+      "radius_m": 0.06,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "ankle_r",
+      "radius_m": 0.06,
+      "damage_class": "limb"
+    },
+    {
+      "joint": "heel_l",
+      "radius_m": 0.045,
+      "damage_class": "foot"
+    },
+    {
+      "joint": "heel_r",
+      "radius_m": 0.045,
+      "damage_class": "foot"
+    },
+    {
+      "joint": "toe_l",
+      "radius_m": 0.05,
+      "damage_class": "foot"
+    },
+    {
+      "joint": "toe_r",
+      "radius_m": 0.05,
+      "damage_class": "foot"
+    }
+  ],
+  "weapon": {
+    "anchor": "shoulder_r",
+    "length_m": 0.62,
+    "radius_m": 0.035,
+    "muzzle_lateral_m": -0.1,
+    "muzzle_vertical_m": -0.03,
+    "right_grip": {
+      "forward_m": 0.14,
+      "lateral_m": -0.06,
+      "vertical_m": -0.06
+    },
+    "left_grip": {
+      "forward_m": 0.34,
+      "lateral_m": -0.14,
+      "vertical_m": -0.05
+    },
+    "ads": {
+      "eye_drop_m": 0.07,
+      "eye_forward_m": 0.06,
+      "head_forward_m": 0.05,
+      "head_drop_m": 0.04,
+      "muzzle_forward_m": 0.55,
+      "butt_back_m": 0.08
+    }
+  }
+}

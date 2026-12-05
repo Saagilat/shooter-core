@@ -1,0 +1,20 @@
+{
+  "instant": {
+    "count": 2,
+    "cast_s": 2.5,
+    "hp": 60.0
+  },
+  "stream": {
+    "count": 1,
+    "hp_per_s": 8.0,
+    "pool_hp": 200.0
+  },
+  "burst": {
+    "count": 3,
+    "cast_s": 3.5,
+    "shield": 50.0,
+    "hp": 0.0,
+    "hp_over_s": 10.0,
+    "shield_time_s": 10.0
+  }
+}

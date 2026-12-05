@@ -1,0 +1,4 @@
+{
+  "humanoid": "content/characters/humanoid/character.json",
+  "drone": "content/characters/drone/character.json"
+}

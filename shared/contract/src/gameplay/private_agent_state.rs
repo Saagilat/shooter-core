@@ -1,0 +1,36 @@
+//! Full private state of one agent, used for self-observation and replay.
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrivateAgentState {
+    pub team: u8,
+    pub pos: [f64; 3],
+    pub vel: [f64; 3],
+    pub yaw: f64,
+    pub pitch: f64,
+    pub hp: f64,
+    pub shield: f64,
+    pub burst: f64,
+    pub alive: bool,
+    pub ammo: u32,
+    pub cooldown: f64,
+    pub reload_left: f64,
+    pub heals_instant: u32,
+    pub heals_stream: u32,
+    pub heals_burst: u32,
+    pub stream_pool: f64,
+    pub heal_kind: u8,
+    pub heal_left: f64,
+    pub heal_total: f64,
+    pub drone_pool: f64,
+    pub drone_cast_left: f64,
+    pub drone_active: bool,
+    pub drone_pos: [f64; 3],
+    pub lean: f64,
+    pub lean_side: i8,
+    pub ads: bool,
+    pub crouch: bool,
+    pub crouch_amount: f64,
+    pub sneak: bool,
+    pub sprinting: bool,
+}

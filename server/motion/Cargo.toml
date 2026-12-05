@@ -1,0 +1,12 @@
+[package]
+name = "sim-motion"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sim_motion"
+path = "src/lib.rs"
+
+[dependencies]
+sim-contract = { path = "../../shared/contract" }
+glam = "=0.33.12"

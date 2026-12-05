@@ -1,0 +1,16 @@
+{
+  "name": "drone demo",
+  "map": "content/maps/arena3d.json",
+  "world": "server/core/configs/world.json",
+  "weapon": "ar",
+  "sight": "1x",
+  "max_distance_m": 100.0,
+  "round_time_s": 30.0,
+  "tick_hz": 128.0,
+  "seed": 1,
+  "character": "drone",
+  "point": [0.0, 0.0, 0.0],
+  "point_radius_m": 3.0,
+  "hold_time_s": 8.0,
+  "victory": "objective_timer"
+}

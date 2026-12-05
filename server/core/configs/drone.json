@@ -1,0 +1,12 @@
+{
+  "cast_s": 0.1,
+  "call_cost_pool_s": 0.5,
+  "offset_m": 1.0,
+  "base_cap_s": 3.0,
+  "sprint_cap_s": 20.0,
+  "regen_s_per_s": { "stand": 0.1, "walk": 0.2, "sprint": 0.4 },
+  "idle_decay_after_s": 3.0,
+  "idle_decay_s_per_s": 0.1,
+  "can_shoot_while_feed": false,
+  "audible_radius_m": 3.0
+}

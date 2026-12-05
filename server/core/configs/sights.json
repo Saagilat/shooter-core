@@ -1,0 +1,20 @@
+{
+  "iron": {
+    "fov_scale": 0.90,
+    "ads_time_s": 0.14,
+    "sway_multiplier": 0.95,
+    "recoil_multiplier": 1.00
+  },
+  "1x": {
+    "fov_scale": 0.80,
+    "ads_time_s": 0.20,
+    "sway_multiplier": 0.80,
+    "recoil_multiplier": 0.90
+  },
+  "2x": {
+    "fov_scale": 0.55,
+    "ads_time_s": 0.30,
+    "sway_multiplier": 0.55,
+    "recoil_multiplier": 0.75
+  }
+}

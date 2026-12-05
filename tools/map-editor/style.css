@@ -1,0 +1,49 @@
+:root {
+  color-scheme: dark;
+  font: 13px system-ui, sans-serif;
+  background: #101318;
+  color: #d8dee9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+header {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  background: #171b22; border-bottom: 1px solid #2e3643;
+}
+header strong { color: #8ec5ff; margin-right: 10px; }
+button, .file {
+  background: #202733; color: #d8dee9; border: 1px solid #3a4658;
+  border-radius: 4px; padding: 5px 8px; cursor: pointer;
+}
+button:hover, .file:hover { background: #2b3544; }
+button.active { background: #1f5275; border-color: #4aa3e8; }
+.file input { display: none; }
+main { display: flex; flex: 1; min-height: 0; }
+.tools {
+  width: 310px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  background: #151a21; border-right: 1px solid #2e3643; overflow-y: auto;
+}
+.tools button { text-align: left; padding: 6px 7px; }
+.tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.row > * { flex: 1 1 90px; min-width: 0; }
+.row button { flex: 1 1 58px; }
+.tools label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tools label.check { justify-content: flex-start; }
+.hint { color: #7f8b9c; font-size: 11px; }
+.tools select {
+  background: #0d1117; color: #d8dee9; border: 1px solid #3a4658;
+  border-radius: 3px; padding: 3px 5px;
+}
+.tools input[type="number"], .tools input[type="text"] {
+  width: 90px; background: #0d1117; color: #d8dee9; border: 1px solid #3a4658;
+  border-radius: 3px; padding: 3px 5px;
+}
+hr { width: 100%; border: 0; border-top: 1px solid #2e3643; }
+#selection { display: flex; flex-direction: column; gap: 4px; }
+.tools label input[type="checkbox"] { width: auto; }
+#selection label { display: flex; justify-content: space-between; }
+#validation { color: #ffb454; white-space: pre-wrap; font-size: 12px; }
+#status { color: #8bd49c; min-width: 120px; text-align: right; }
+#cursor { margin-left: auto; white-space: nowrap; }
+canvas { flex: 1; width: 100%; height: 100%; cursor: crosshair; }

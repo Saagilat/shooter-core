@@ -1,0 +1,15 @@
+{
+  "capabilities": {
+    "locomotion": "ground",
+    "crouch": true,
+    "lean": true,
+    "ads": true,
+    "sprint": true
+  },
+  "collision": {
+    "radius_m": 0.3,
+    "height_m": 1.5,
+    "crouch_height_m": 0.98
+  },
+  "weapon_barrel_from_muzzle_m": 0.45
+}

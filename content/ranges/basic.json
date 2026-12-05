@@ -1,0 +1,28 @@
+{
+  "name": "basic range",
+  "map": "content/maps/range3d.json",
+  "character": "humanoid",
+  "body": "server/core/configs/bodies/humanoid.json",
+  "rules": "server/core/configs/rules.json",
+  "weapons": "server/core/configs/weapons.json",
+  "weapon": "ar",
+  "max_distance_m": 100.0,
+  "shooter": {
+    "pos": [
+      0.0,
+      0.0,
+      -6.0
+    ],
+    "yaw": 0.0,
+    "pitch": 0.0
+  },
+  "target": {
+    "pos": [
+      0.0,
+      0.0,
+      6.0
+    ],
+    "yaw": 180.0,
+    "pitch": 0.0
+  }
+}

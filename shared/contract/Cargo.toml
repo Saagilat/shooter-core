@@ -1,0 +1,12 @@
+[package]
+name = "sim-contract"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sim_contract"
+path = "src/lib.rs"
+
+[dependencies]
+glam = { version = "=0.33.12", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }

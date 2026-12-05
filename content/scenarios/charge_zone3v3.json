@@ -1,0 +1,39 @@
+{
+  "name": "charge zone 3v3",
+  "map": "content/maps/arena3d.json",
+  "world": "server/core/configs/world.json",
+  "weapon": "ar",
+  "sight": "1x",
+  "max_distance_m": 100.0,
+  "round_time_s": 120.0,
+  "tick_hz": 128.0,
+  "character": "humanoid",
+  "seed": 1,
+  "point": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "point_radius_m": 3.0,
+  "hold_time_s": 8.0,
+  "victory": "charge_zone_shrink",
+  "charge": {
+    "radius_m": 3.0,
+    "per_s": 10.0,
+    "cap": 3000.0,
+    "min_shield": 50.0,
+    "split_among_full": true
+  },
+  "shrink": {
+    "start_after_s": 30.0,
+    "shrink_time_s": 60.0,
+    "start_radius_m": 14.0,
+    "end_radius_m": 3.0,
+    "damage_per_s": [
+      2.0,
+      25.0
+    ],
+    "after_shrink_growth_per_s": 1.0,
+    "damage_targets": "shield_first"
+  }
+}

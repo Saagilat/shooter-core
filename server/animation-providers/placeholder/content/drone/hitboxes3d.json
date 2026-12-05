@@ -1,0 +1,129 @@
+{
+  "head": {
+    "radius_m": 0.24,
+    "joint": "head",
+    "damage_class": "head"
+  },
+  "joints": {
+    "head": [
+      0.0,
+      0.9,
+      0.0
+    ],
+    "neck_top": [
+      0.0,
+      0.72,
+      0.0
+    ],
+    "neck_base": [
+      0.0,
+      0.62,
+      0.0
+    ],
+    "spine": [
+      0.0,
+      0.45,
+      0.0
+    ],
+    "pelvis_bottom": [
+      0.0,
+      0.2,
+      0.0
+    ],
+    "shoulder_r": [
+      0.08,
+      0.5,
+      0.0
+    ],
+    "elbow_r": [
+      0.1,
+      0.45,
+      0.05
+    ],
+    "wrist_r": [
+      0.05,
+      0.42,
+      0.1
+    ],
+    "hand_r": [
+      0.05,
+      0.41,
+      0.15
+    ],
+    "shoulder_l": [
+      -0.05,
+      0.5,
+      0.15
+    ],
+    "elbow_l": [
+      -0.05,
+      0.45,
+      0.18
+    ],
+    "wrist_l": [
+      0.0,
+      0.42,
+      0.22
+    ],
+    "hand_l": [
+      0.0,
+      0.41,
+      0.27
+    ]
+  },
+  "parts": [
+    {
+      "name": "hull",
+      "a": "pelvis_bottom",
+      "b": "spine",
+      "shape": {
+        "capsule": {
+          "radius_m": 0.3
+        }
+      },
+      "damage_class": "torso"
+    }
+  ],
+  "joint_balls": [
+    {
+      "joint": "spine",
+      "radius_m": 0.18,
+      "damage_class": "torso"
+    },
+    {
+      "joint": "pelvis_bottom",
+      "radius_m": 0.15,
+      "damage_class": "torso"
+    },
+    {
+      "joint": "neck_top",
+      "radius_m": 0.12,
+      "damage_class": "torso"
+    }
+  ],
+  "weapon": {
+    "anchor": "spine",
+    "length_m": 0.5,
+    "radius_m": 0.035,
+    "muzzle_lateral_m": 0.0,
+    "muzzle_vertical_m": 0.0,
+    "right_grip": {
+      "forward_m": 0.1,
+      "lateral_m": 0.0,
+      "vertical_m": 0.0
+    },
+    "left_grip": {
+      "forward_m": 0.25,
+      "lateral_m": 0.0,
+      "vertical_m": 0.0
+    },
+    "ads": {
+      "eye_drop_m": 0.0,
+      "eye_forward_m": 0.0,
+      "head_forward_m": 0.0,
+      "head_drop_m": 0.0,
+      "muzzle_forward_m": 0.4,
+      "butt_back_m": 0.0
+    }
+  }
+}

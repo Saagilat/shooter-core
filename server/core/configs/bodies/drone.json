@@ -1,0 +1,14 @@
+{
+  "capabilities": {
+    "locomotion": "hover",
+    "crouch": false,
+    "lean": false,
+    "ads": false,
+    "sprint": false
+  },
+  "collision": {
+    "radius_m": 0.3,
+    "height_m": 1.1
+  },
+  "weapon_barrel_from_muzzle_m": 0.4
+}

@@ -1,0 +1,15 @@
+[package]
+name = "sim-bootstrap"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sim_bootstrap"
+path = "src/lib.rs"
+
+[dependencies]
+sim-contract = { path = "../../shared/contract" }
+sim-core = { path = "../core" }
+sim-animation-placeholder = { path = "../animation-providers/placeholder" }
+sim-motion = { path = "../motion" }
+glam = "=0.33.12"

@@ -1,0 +1,11 @@
+# .gitignore
+
+__pycache__/
+*.pyc
+.DS_Store
+target/
+/var/
+config/maps/active.json
+.venv/
+/BACKLOG.md
+/AGENTS.md

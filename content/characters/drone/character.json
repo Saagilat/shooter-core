@@ -1,0 +1,8 @@
+{
+  "body": "server/core/configs/bodies/drone.json",
+  "motion": {
+    "provider": "placeholder",
+    "version": 1,
+    "package": "server/animation-providers/placeholder/content/drone"
+  }
+}

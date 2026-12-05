@@ -1,0 +1,28 @@
+{
+  "exponential": {
+    "k_accel": 9.0,
+    "k_decel": 14.0
+  },
+  "speeds_mps": {
+    "walk": 4.0,
+    "strafe": 3.0,
+    "back": 2.5,
+    "sprint": 9.0,
+    "sneak": 2.0
+  },
+  "diagonal_normalized": true,
+  "sprint_requires_forward": true,
+  "ads_multiplier": 0.55,
+  "idle_speed_mps": 0.1,
+  "stance": {
+    "speed_factor": 0.55,
+    "enter_s": 0.18,
+    "exit_s": 0.22
+  },
+  "lean": {
+    "speed_factor": 0.6,
+    "can_shoot": true,
+    "enter_s": 0.25,
+    "exit_s": 0.3
+  }
+}

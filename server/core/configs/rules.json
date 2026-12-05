@@ -1,0 +1,21 @@
+{
+  "fov_deg": 100.0,
+  "hp": 150.0,
+  "shield": 50.0,
+  "friendly_fire_multiplier": 1.0,
+  "round_time_cap_s": 120.0,
+  "regen_per_s": 10.0,
+  "regen_delay_s": 0.2,
+  "weapon_follow_hip_hz": 12.0,
+  "weapon_follow_ads_hz": 80.0,
+  "sway_slow_mrad": 4.0,
+  "sway_slow_tau_s": 2.5,
+  "sway_fast_mrad": 1.5,
+  "sway_fast_tau_s": 0.25,
+  "sway_ads_multiplier": 0.35,
+  "recoil_reset_s": 0.5,
+  "hip_move_penalty_mrad_per_mps": 8.0,
+  "ads_move_penalty_mrad_per_mps": 2.0,
+  "speed_penalty_ref_m": 6.0,
+  "crouch_sway_multiplier": 0.75
+}

@@ -1,0 +1,10 @@
+{
+  "rules": "server/core/configs/rules.json",
+  "weapons": "server/core/configs/weapons.json",
+  "sights": "server/core/configs/sights.json",
+  "movement": "server/core/configs/movement.json",
+  "heals": "server/core/configs/heals.json",
+  "drone": "server/core/configs/drone.json",
+  "sound": "server/core/configs/sound.json",
+  "characters": "content/characters.json"
+}

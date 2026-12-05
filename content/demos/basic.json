@@ -1,0 +1,18 @@
+{
+  "duration_s": 12.0,
+  "tracks": {
+    "0": [
+      {"t": 0.0, "forward": -1.0},
+      {"t": 2.0, "forward": 0.0, "right": 1.0},
+      {"t": 3.0, "right": 0.0, "lean": 1, "ads": true},
+      {"t": 4.0, "lean": -1, "fire": true},
+      {"t": 4.5, "fire": false, "lean": 0, "ads": false, "reload": true},
+      {"t": 5.5, "reload": false, "heal": 3},
+      {"t": 6.5, "heal": 0, "crouch": true},
+      {"t": 8.0, "crouch": false, "drone": true},
+      {"t": 9.5, "drone": false, "forward": -1.0},
+      {"t": 11.0, "forward": 0.0, "sprint": true},
+      {"t": 12.0, "sprint": false}
+    ]
+  }
+}

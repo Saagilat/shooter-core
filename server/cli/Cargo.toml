@@ -1,0 +1,17 @@
+[package]
+name = "sim-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "sim-cli"
+path = "src/main.rs"
+
+[dependencies]
+sim-bootstrap = { path = "../bootstrap" }
+sim-contract = { path = "../../shared/contract" }
+sim-core = { path = "../core" }
+sim-motion = { path = "../motion" }
+glam = "=0.33.12"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"

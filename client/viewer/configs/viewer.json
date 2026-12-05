@@ -1,0 +1,17 @@
+{
+  "camera_roll_deg": 14.0,
+  "start_paused": false,
+  "default_speed": 1.0,
+  "fps_fov_deg": 90.0,
+  "map_fov_deg": 45.0,
+  "start_camera": "fps",
+  "present_mode": "immediate",
+  "fps_cap": 120.0,
+  "default_hitboxes": true,
+  "default_traces": true,
+  "default_zone": true,
+  "default_labels": true,
+  "default_lean": true,
+  "default_indicators": true,
+  "sim_cli": ""
+}
