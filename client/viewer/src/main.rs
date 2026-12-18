@@ -105,6 +105,7 @@ fn main() {
         .insert_resource(frame_cap)
         .insert_resource(WorkspaceRoot(options.root.clone()))
         .insert_resource(SceneSerial::default())
+        .init_resource::<scene::session::GenerationState>()
         .insert_resource(launcher);
     if let Some(scene) = scene {
         app.insert_resource(scene);
@@ -137,6 +138,7 @@ fn main() {
             (
                 launcher::ui::apply_clicks,
                 scene::session::generate_pending,
+                scene::session::poll_generation,
                 scene::session::open_pending,
                 launcher::ui::rebuild,
                 launcher::ui::apply_runtime,

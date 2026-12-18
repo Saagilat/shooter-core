@@ -5,6 +5,14 @@ use crate::scene::generate;
 use crate::scene::Scene;
 use crate::state::{Playback, ViewerConfig, ViewerState};
 use bevy::prelude::*;
+use std::path::PathBuf;
+use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::Mutex;
+
+#[derive(Resource, Default)]
+pub struct GenerationState {
+    pending: Mutex<Option<Receiver<Result<PathBuf, String>>>>,
+}
 
 /// Load a replay requested by the launcher, replacing the whole session.
 #[allow(clippy::too_many_arguments)]
@@ -42,16 +50,20 @@ pub fn open_pending(
     }
 }
 
-/// Run `sim-cli match` for the current form and queue the new replay.
+/// Start `sim-cli demo` or `sim-cli bots` for the current form on a worker thread.
 pub fn generate_pending(
     root: Res<WorkspaceRoot>,
     config: Res<ViewerConfig>,
     mut launcher: ResMut<Launcher>,
+    generation: Res<GenerationState>,
 ) {
     if !launcher.pending_generate {
         return;
     }
     launcher.pending_generate = false;
+    if launcher.generating {
+        return;
+    }
     let request = match launcher.build_request(&root.0) {
         Ok(request) => request,
         Err(error) => {
@@ -60,14 +72,58 @@ pub fn generate_pending(
             return;
         }
     };
-    let (args, out) = (generate::build_command(&request), request.out);
+    let args = generate::build_command(&request);
+    let out = request.output().to_path_buf();
     let Some(cli) = generate::locate_cli(&root.0, &config.sim_cli) else {
         launcher.status = "cannot find sim-cli; build it or set sim_cli".to_string();
         launcher.dirty = true;
         return;
     };
-    match generate::run(&cli, &args) {
-        Ok(()) => {
+    let (sender, receiver) = mpsc::channel();
+    std::thread::spawn(move || {
+        let result = generate::run(&cli, &args).map(|()| out);
+        let _ = sender.send(result);
+    });
+    *generation
+        .pending
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(receiver);
+    launcher.generating = true;
+    launcher.status = "generating replay in background...".to_string();
+    launcher.dirty = true;
+}
+
+/// Collect a completed background generation and queue the resulting replay.
+pub fn poll_generation(generation: Res<GenerationState>, mut launcher: ResMut<Launcher>) {
+    if !launcher.generating {
+        return;
+    }
+    let result = {
+        let mut pending = generation
+            .pending
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(receiver) = pending.as_ref() else {
+            return;
+        };
+        let result = match receiver.try_recv() {
+            Ok(result) => Some(result),
+            Err(TryRecvError::Empty) => None,
+            Err(TryRecvError::Disconnected) => {
+                Some(Err("generation worker stopped unexpectedly".to_string()))
+            }
+        };
+        if result.is_some() {
+            *pending = None;
+        }
+        result
+    };
+    let Some(result) = result else {
+        return;
+    };
+    launcher.generating = false;
+    match result {
+        Ok(out) => {
             launcher.pending_open = Some(out.clone());
             launcher.status = format!("generated {}", out.display());
         }
@@ -92,5 +148,34 @@ pub fn ui_visibility(
     }
     for mut node in toolbars.iter_mut() {
         node.display = display;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn background_generation_completes_without_blocking_the_launcher() {
+        let (sender, receiver) = mpsc::channel();
+        let mut launcher = Launcher::new(&crate::scene::workspace_root());
+        launcher.generating = true;
+        let mut app = App::new();
+        app.insert_resource(GenerationState {
+            pending: Mutex::new(Some(receiver)),
+        })
+        .insert_resource(launcher)
+        .add_systems(Update, poll_generation);
+
+        app.update();
+        assert!(app.world().resource::<Launcher>().generating);
+
+        let out = PathBuf::from("/tmp/generated.replay");
+        sender.send(Ok(out.clone())).expect("worker result");
+        app.update();
+        let launcher = app.world().resource::<Launcher>();
+        assert!(!launcher.generating);
+        assert_eq!(launcher.pending_open, Some(out));
+        assert!(launcher.status.starts_with("generated"));
     }
 }

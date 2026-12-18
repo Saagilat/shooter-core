@@ -7,7 +7,14 @@ use bevy::prelude::*;
 
 pub(crate) fn build_generate(parent: &mut ChildBuilder, launcher: &Launcher) {
     let form = &launcher.form;
-    section(parent, "Demo");
+    section(parent, "Source");
+    setting_row(
+        parent,
+        "Replay from",
+        launcher.source_label(),
+        MenuAction::Source,
+        "Demo replays follow a fixed action timeline. Scripted bots observe, perceive, decide and execute through the synthetic-agent pipeline.",
+    );
     setting_row(
         parent,
         "Scenario",
@@ -15,22 +22,33 @@ pub(crate) fn build_generate(parent: &mut ChildBuilder, launcher: &Launcher) {
         MenuAction::Scenario,
         "Match preset from content/scenarios: map, objective, weapons and round rules.",
     );
-    setting_row(
-        parent,
-        "Demo script",
-        launcher.demo_name(),
-        MenuAction::Demo(1),
-        "Scripted action timeline from content/demos. It moves, aims, fires, reloads, heals and leans without a controller.",
-    );
+    if launcher.form.source == crate::launcher::GenerateSource::Demo {
+        setting_row(
+            parent,
+            "Demo script",
+            launcher.demo_name(),
+            MenuAction::Demo(1),
+            "Scripted action timeline from content/demos. It moves, aims, fires, reloads, heals and leans without a controller.",
+        );
+    } else {
+        crate::launcher::widgets::hint(
+            parent,
+            "Runs sim-cli bots with server/agents/configs/default.json and opens the replay.",
+        );
+    }
     section(parent, "Seed");
     seed_row(parent, form.seed);
     row(parent, |row| {
         button_tip(
             row,
             MenuAction::GenerateNow,
-            "Generate",
+            if launcher.generating {
+                "Generating..."
+            } else {
+                "Generate"
+            },
             220.0,
-            "Run sim-cli demo, save a replay under var/replays/ and open it.",
+            "Run the selected generator in the background, save under var/replays/ and open it.",
         );
         button_tip(
             row,

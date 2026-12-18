@@ -8,6 +8,7 @@ name = "sim-cli"
 path = "src/main.rs"
 
 [dependencies]
+sim-agents = { path = "../agents" }
 sim-bootstrap = { path = "../bootstrap" }
 sim-contract = { path = "../../shared/contract" }
 sim-core = { path = "../core" }

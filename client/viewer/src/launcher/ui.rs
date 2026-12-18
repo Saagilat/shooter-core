@@ -113,6 +113,7 @@ pub fn apply_clicks(
                 *value = !*value;
                 persisted(&mut launcher, &config);
             }
+            MenuAction::Source => launcher.cycle_source(),
             MenuAction::Scenario => launcher.cycle_scenario(1),
             MenuAction::Demo(delta) => launcher.cycle_demo(*delta as isize),
             MenuAction::Seed(delta) => launcher.seed_delta(*delta),

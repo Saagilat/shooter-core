@@ -44,6 +44,7 @@ Validate every package with `sim-cli character validate`.
 | File | Configures |
 |---|---|
 | `client/viewer/configs/viewer.json` | viewer window, camera, HUD and playback settings |
+| `server/agents/configs/*.json` | synthetic-agent perception, policy and mechanical profiles |
 
 ## Editing rules
 

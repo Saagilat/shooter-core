@@ -67,8 +67,10 @@ a deterministic way to check the core and a motion provider.
 sim-cli demo --script content/demos/basic.json --seed 1 --out var/replays/demo.replay
 ```
 
-The viewer launcher has a **Generate demo** page that runs the same command and
-opens the result.
+The viewer launcher's **Generate replay** page runs either this demo command or
+single-round `sim-cli bots` generation, saves under `var/replays/` and opens the
+result. Scripted bots observe, decide and execute through the synthetic-agent
+pipeline; they are not demos.
 
 All files are validated by the loaders. A missing field is an error, not a
 silent default.

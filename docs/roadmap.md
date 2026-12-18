@@ -12,15 +12,20 @@ evidence of what exists.
 
 - Integrate the real provider and check gait, foot IK, lean, ADS, hands and weapon
   holds through demo replays in the viewer.
-- Keep the viewer launcher and demo generation GUI working.
+- Keep the viewer launcher and demo/scripted-bot generation GUI working.
+- Run long bot batches and future training only on the freshly rebuilt release
+  CLI.
+- Exercise scripted synthetic-agent policies and profile compositions through
+  repeatable batch metrics.
+- Use own profile parameters and static map geometry in scripted tactics while
+  keeping navigation policy-private.
 
 ## Parked
 
 - Client-side `PoseDecoder` / `MotionState` transport.
 - Client overlay animator and its event stream (`EventFrame`).
-- Controllers, NN and training for balance validation only; not product features.
+- NN and training for balance validation only; not product features.
 - Networking and lag compensation.
 - Human client loop.
 - Replay comparison, heatmaps and tick links.
-- Metrics and balance validation.
 - More characters, vertical floors and maps.

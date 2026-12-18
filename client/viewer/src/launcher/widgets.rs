@@ -21,6 +21,7 @@ pub enum MenuAction {
     Fps,
     Camera,
     Ui(UiToggle),
+    Source,
     Scenario,
     Demo(i8),
     Seed(i64),

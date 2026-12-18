@@ -52,10 +52,40 @@ fn build_request_matches_the_form() {
     let mut launcher = Launcher::new(&root);
     launcher.form.seed = 77;
     let request = launcher.build_request(&root).expect("request builds");
-    assert_eq!(request.seed, 77);
-    assert!(request.out.to_string_lossy().ends_with(".replay"));
-    assert_eq!(request.scenario, launcher.scenario_name());
-    assert_eq!(request.demo, launcher.demo_name());
+    let GenerateRequest::Demo {
+        scenario,
+        demo,
+        seed,
+        out,
+    } = request
+    else {
+        panic!("default source must generate a demo");
+    };
+    assert_eq!(seed, 77);
+    assert!(out.to_string_lossy().ends_with(".replay"));
+    assert_eq!(scenario, launcher.scenario_name());
+    assert_eq!(demo, launcher.demo_name());
+}
+
+#[test]
+fn source_toggle_builds_a_scripted_bots_request() {
+    let root = crate::scene::workspace_root();
+    let mut launcher = Launcher::new(&root);
+    launcher.form.seed = 5;
+    launcher.cycle_source();
+    assert_eq!(launcher.form.source, GenerateSource::Bots);
+    let request = launcher.build_request(&root).expect("request builds");
+    let GenerateRequest::Bots {
+        scenario,
+        seed,
+        out,
+    } = request
+    else {
+        panic!("bots source must generate a bots replay");
+    };
+    assert_eq!(seed, 5);
+    assert_eq!(scenario, launcher.scenario_name());
+    assert!(out.to_string_lossy().contains("bots-5"));
 }
 
 #[test]

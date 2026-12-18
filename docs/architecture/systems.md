@@ -4,7 +4,8 @@ Audience: anyone changing the core, contract, viewer or tooling.
 
 The project is a set of systems with explicit responsibilities. Contracts live in
 `docs/architecture/contracts/`; provider steps live in
-`docs/guides/provider-guide.md`.
+`docs/guides/provider-guide.md`; synthetic-agent steps live in
+`docs/guides/agent-guide.md`.
 
 ## Systems
 
@@ -13,7 +14,7 @@ flowchart LR
     content(["Content + bootstrap<br/>load · validate · build"])
     core(["Core<br/>rules · state · hits · replay"])
     provider(["Motion provider<br/>IK · gait · HitPose"])
-    controller(["Controller<br/>thin adapter · parked"])
+    controller(["Synthetic agents<br/>perception · policy · motor"])
     demo(["CLI + demo<br/>scripted actions · reports"])
     viewer(["Replay viewer<br/>render only"])
     metrics["Metrics report"]
@@ -51,11 +52,12 @@ flowchart LR
 Blue stadiums are systems. Amber dashed hexagons name contract documents. Grey
 rectangles are artifacts. Open the matching row in the table below.
 
-The core owns state and rules. A controller gets an `Observation` and returns an
-`ActionPacket`; it never sees `WorldState`. A demo applies fixed `ActionPacket`s
-and does not observe or decide. The match advances in fixed ticks at the scenario
-`tick_hz`. Bot/NN design around the controller is parked in
-`docs/ideas/bots-and-nn.md`.
+The core owns state and rules. A synthetic agent gets an `Observation` and returns
+an `ActionPacket`; it never sees `WorldState`. `server/agents` applies perception,
+a replaceable policy decision, mechanical execution and a thin controller. A demo
+applies fixed `ActionPacket`s and does not observe or decide. The match advances in
+fixed ticks at the scenario `tick_hz`. The scripted stack and parked NN design are
+described in `docs/ideas/bots-and-nn.md`.
 
 ## Contracts
 
@@ -68,8 +70,8 @@ and does not observe or decide. The match advances in fixed ticks at the scenari
 
 ## Boundaries
 
-- `sim-core` depends only on `sim-contract`. It never imports viewer, CLI or any
-  archived controller/training crate.
+- `sim-core` depends only on `sim-contract`. It never imports agents, viewer, CLI
+  or any archived training crate.
 - `shared/contract` contains the cross-boundary contracts: motion, agent
   protocol, replay schema and content configs, plus provider
   factory/compatibility and body/hit-body/world/pose data.
@@ -104,6 +106,7 @@ Generated Rust API reference: `cargo doc --workspace --no-deps --open`.
 | add an observation field | `server/core/src/protocol.rs`, bump `OBSERVATION_VERSION` |
 | add a replay field | `server/core/src/replay/types.rs`, bump version |
 | add a CLI command | `server/cli/src/main.rs` |
+| change synthetic-agent skill or policy | `server/agents/configs/`, `server/agents/src/` |
 
 ## Repository layout
 
@@ -111,9 +114,10 @@ Generated Rust API reference: `cargo doc --workspace --no-deps --open`.
 |---|---|
 | `shared/contract` | motion boundary: input, opaque state, events, world queries, pose and cues |
 | `server/core` | headless core: config, game loop, combat, mechanics, world, replay, range |
-| `server/cli` | CLI for range, demo, replay, motion-check and character validation |
+| `server/cli` | CLI for bots, range, demo, replay, batch metrics and validation |
 | `server/motion`, `server/animation-providers` | provider host and provider crates |
 | `server/bootstrap` | content loading, body validation and provider construction |
+| `server/agents` | scripted policy, perception, mechanical execution and thin controller |
 | `client/viewer` | Bevy replay viewer and launcher |
 | `content` | characters, maps, scenarios, ranges, demos and the character catalog |
 | `tools` | map editor, replay/viewer launchers, checks |
@@ -129,6 +133,7 @@ Config ownership is in `content/README.md`; boundary contracts are in
 | core invariants | `server/core/tests/*.rs` |
 | unit tests next to code | `*_tests.rs` |
 | CLI and metrics | `server/cli/src/*_tests.rs` |
+| synthetic-agent layers | `server/agents/src/*_tests.rs` or tests next to each layer |
 | viewer UI and launcher | `cargo test -p sim-viewer` |
 
 `tools/verify.sh` runs formatting, clippy, Rust tests, contract doc checks and

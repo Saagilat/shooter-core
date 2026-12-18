@@ -24,7 +24,7 @@ pub(crate) fn build_panel(
 fn build_menu(parent: &mut ChildBuilder, launcher: &Launcher) {
     text(
         parent,
-        "Watch or generate a deterministic replay.",
+        "Watch or generate a deterministic demo or scripted-agent replay.",
         DIM,
         14.0,
     );
@@ -41,9 +41,9 @@ fn build_menu(parent: &mut ChildBuilder, launcher: &Launcher) {
         button_tip(
             row,
             MenuAction::Generate,
-            "Generate demo",
+            "Generate replay",
             260.0,
-            "Run sim-cli demo with the selected scenario and demo script.",
+            "Run sim-cli demo or scripted bots with the selected scenario and open the replay.",
         );
     });
     row(parent, |row| {

@@ -1,0 +1,24 @@
+{
+  "name": "default",
+  "perception": {
+    "detection_delay_s": 0.12,
+    "miss_probability": 0.03,
+    "position_noise_m": 0.04,
+    "angle_noise_deg": 0.25
+  },
+  "mechanical": {
+    "decision_hz": 16.0,
+    "action_delay_s": 0.04,
+    "turn_speed_deg_s": 540.0,
+    "aim_error_deg": 0.35,
+    "fire_tolerance_deg": 1.5,
+    "weapon_compensation": 0.8
+  },
+  "policy": {
+    "engage_range_m": 70.0,
+    "objective_stop_radius_m": 1.5,
+    "fire": true,
+    "ads": true,
+    "sprint": false
+  }
+}

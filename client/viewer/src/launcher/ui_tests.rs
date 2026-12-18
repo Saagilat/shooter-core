@@ -43,6 +43,9 @@ fn form_buttons_update_the_launcher_state() {
     click(&mut app, MenuAction::Scenario);
     assert_ne!(app.world().resource::<Launcher>().form.scenario, scenario);
     assert!(!app.world().resource::<Launcher>().demo_name().is_empty());
+    let source = app.world().resource::<Launcher>().form.source;
+    click(&mut app, MenuAction::Source);
+    assert_ne!(app.world().resource::<Launcher>().form.source, source);
 }
 
 #[test]

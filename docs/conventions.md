@@ -27,7 +27,8 @@ apply to everyone working on the repository.
   - world, rules and bodies in `server/core/configs/`;
   - maps, scenarios, ranges, characters and demos in `content/`;
   - provider-private files in
-    `server/animation-providers/<provider>/content/<id>/`.
+    `server/animation-providers/<provider>/content/<id>/`;
+  - synthetic-agent profiles in `server/agents/configs/`.
 - Required gameplay and content fields have no silent defaults; a missing
   required field is a load error.
 - Optional fields are explicit: `Option` or a documented default. User-facing
@@ -37,6 +38,8 @@ apply to everyone working on the repository.
 ## Verification
 
 - Run `tools/verify.sh` before reporting a change as done.
+- Full bot runs and training use the rebuilt release CLI via
+  `tools/sim-cli-release.sh`; debug binaries are for development and tests.
 - Viewer runtime changes also need `tools/viewer-smoke.sh`; it runs headless.
 
 ## Documentation
@@ -45,7 +48,8 @@ apply to everyone working on the repository.
 - Contract signatures are generated into `docs/architecture/contracts/` by
   `tools/contract_docs.py`; run `--write` after changing a contract.
 - The viewer is GUI-first: keep `tools/viewer-launcher.sh` and
-  `shooter-viewer.desktop` working. Replay generation goes through `sim-cli demo`.
+  `shooter-viewer.desktop` working. Replay generation goes through `sim-cli demo`
+  or `sim-cli bots`.
 
 ## Language and generated files
 

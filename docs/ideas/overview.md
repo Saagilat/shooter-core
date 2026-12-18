@@ -29,7 +29,8 @@ not a game client.
 |---|---|---|
 | Core and game loop | deterministic headless round | one source of truth for rules and hitboxes |
 | Demo and replay viewer | scripted actions, 3D playback | see what actually happened and check animation |
-| Balance metrics | TTK, hitrate, winrate, reports | the numbers decisions are made from, later |
+| Synthetic agents | scripted decisions through shared perception and mechanical layers | exercise matches without a client or NN |
+| Balance metrics | TTK, hitrate, winrate, reports | the numbers decisions are made from |
 
 ## Out of scope
 
@@ -37,14 +38,15 @@ not a game client.
 - animation and content quality;
 - networking, matchmaking, anti-cheat;
 - full 3D map editor;
-- bots and neural networks until the core is stable.
+- neural networks and training until the core is stable.
 
 ## Documentation
 
 - [`../conventions.md`](../conventions.md) — development conventions.
 - [`game-rules.md`](game-rules.md) — movement, ADS, shooting, heals, drone,
   hitboxes, invariants.
-- [`bots-and-nn.md`](bots-and-nn.md) — parked bot and NN design.
+- [`bots-and-nn.md`](bots-and-nn.md) — synthetic-agent stack and parked NN design.
+- [`../guides/agent-guide.md`](../guides/agent-guide.md) — running and extending scripted agents.
 - [`../architecture/systems.md`](../architecture/systems.md) — systems,
   responsibilities, data flow, layout.
 - [`../architecture/contracts/`](../architecture/contracts/) — full boundary

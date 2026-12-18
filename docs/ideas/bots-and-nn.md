@@ -1,8 +1,10 @@
-# Bots and NN (design)
+# Bots and NN
 
-Status: design note. Not implemented in this branch; the code is archived on
-`archive/agents-training`. Bots and NN validate balance only and are not product
-features; see [`../roadmap.md#parked`](../roadmap.md#parked).
+The scripted synthetic-agent stack lives in `server/agents`; see
+[`../guides/agent-guide.md`](../guides/agent-guide.md). The viewer launcher can
+generate and open single-round bot replays. Encoder, NN and training
+remain parked, with the old code archived on `archive/agents-training`. Bots and
+NN validate balance only and are not product features.
 
 `Controller` itself is thin: it turns a `MotorCommand` into an `ActionPacket`.
 This document is about the stack around it — perception, policy decision,
@@ -23,7 +25,9 @@ Training-only data never enters the core or contract.
 ```text
 Observation (HUD, contacts, HitPose)
     -> PerceptionLayer (synthetic only)
-    -> PerceivedObservation -> Encoder -> Policy -> Decision
+    -> SyntheticObservation (+ own profile values by value) + static MapGeometry
+       -> ScriptedPolicy ----------+
+       -> Encoder -> NN Policy ---+-> Decision
     -> MechanicalLayer -> Controller -> ActionPacket -> core
 ```
 
@@ -35,17 +39,19 @@ perception and mechanical layers: their own eyes and hands are the model.
 The mechanical layer is the synthetic controller's hands. It turns intent into a
 motor command and stops a bot or network from playing perfectly.
 
-Included: reaction, aim error, lead error, drift, correction and smoothing, sway
-and recoil compensation, trigger discipline and action delay.
+The current mechanical profile covers decision rate, action delay, aim error,
+correction and smoothing, observed weapon-offset compensation and trigger
+discipline. Actions are held between decisions. The design also allows reaction,
+lead error, drift, and separate sway/recoil compensation.
 
 Excluded: memory, forgetting, callouts, messaging, damage, hitboxes and world
 rules. It never changes the match; it only shapes the packet.
 
 ## Perception layer
 
-`PerceptionLayer` is for synthetic controllers only. It may delay delivery, add
-recognition or detection delay, miss a detection, add noise to positions, pose
-and angles, coarsen sound and estimate velocity from visible frames.
+`PerceptionLayer` is for synthetic controllers only. The current profile covers
+detection delay, missed detections, and position/pose/angle noise. The design also
+allows delivery delay, coarsened sound and velocity estimates from visible frames.
 
 It may not add hidden enemies, enemy hp/ammo/cooldowns, memory or callouts, and it
 does not change world rules. Velocity and pose are player-legal when visible;
@@ -53,24 +59,35 @@ perception skill decides how precisely the synthetic agent receives them.
 
 ## Profiles and compositions
 
-Mechanical and perception profiles share names so controllers can be compared
-under the same constraints. A profile is assigned per fighter and bound to a team
-slot, so a side swap does not hand the learner profile to the wrong fighter.
+Mechanical and perception settings share one named agent profile so controllers
+can be compared under the same constraints. Layers own their active profiles;
+pipeline assembly copies those values into `SyntheticObservation`. The policy sees
+the configured error distributions, never the actual sampled aim bias, noise
+offset or a missed-contact event. Controlled replacement is validated at runtime,
+while file hot reload is not implicit. The CLI currently applies one selected
+profile to every fighter and derives independent layer streams from the stable
+roster index. Per-fighter compositions remain an extension: bind each profile to a
+team slot so a side swap cannot hand it to the wrong fighter.
 
-One composition per episode is the main sampling mode; an independent profile per
-fighter is an option. Capabilities expose the agent's own motor and perception
-parameters, never the opponent profile.
+Policies also receive `MapGeometry`: the static map name, floor and walls loaded
+from the same asset as core. It deliberately omits navmeshes, waypoints and cover
+annotations. Scripted policies and NN own any pathfinding or spatial reasoning; the
+shared interface does not prescribe a navigation model. Dynamic positions and
+visibility still come only through synthetic observation.
+
+The policy sees its own motor and perception parameters, never the opponent
+profile.
 
 ## Focus
 
-A policy does not send an exact camera angle. It selects one of a fixed set of
-masked focus candidates built from the player-legal observation: hold, world
-directions, visible enemy parts, sound cues and the objective.
+A policy does not send an exact camera angle. It returns a `Decision` containing a
+perceived contact or world-point focus. The scripted policy selects the nearest
+synthetic-observed enemy and its chest centroid, falling back to objective movement
+without a target. Masked fixed focus candidates for NN remain a later extension.
 
-The mechanical layer turns toward the focus, tracks a world point while it moves,
-and keeps the last point when a focused part becomes hidden. It does not
-auto-switch targets: only the policy changes focus. Movement remains relative to
-the current camera.
+The mechanical layer turns toward the focus and tracks its perceived point while
+it moves. It does not auto-switch targets: only the policy changes focus. Movement
+remains relative to the current camera.
 
 ## Why NN exists
 

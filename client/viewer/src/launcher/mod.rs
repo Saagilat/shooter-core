@@ -29,7 +29,7 @@ impl Mode {
             Mode::Menu => "sim-viewer",
             Mode::Browser => "Replays",
             Mode::Settings => "Settings",
-            Mode::Generate => "Generate demo",
+            Mode::Generate => "Generate replay",
             Mode::Viewing => "sim-viewer",
         }
     }
@@ -41,8 +41,31 @@ pub struct WorkspaceRoot(pub PathBuf);
 #[derive(Resource, Default)]
 pub struct SceneSerial(pub u64);
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GenerateSource {
+    Demo,
+    Bots,
+}
+
+impl GenerateSource {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Demo => "Demo script",
+            Self::Bots => "Scripted bots",
+        }
+    }
+
+    pub fn cycle(self) -> Self {
+        match self {
+            Self::Demo => Self::Bots,
+            Self::Bots => Self::Demo,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct GenerateForm {
+    pub source: GenerateSource,
     pub scenario: usize,
     pub demo: usize,
     pub seed: u64,
@@ -51,6 +74,7 @@ pub struct GenerateForm {
 impl Default for GenerateForm {
     fn default() -> Self {
         Self {
+            source: GenerateSource::Demo,
             scenario: 0,
             demo: 0,
             seed: 1,
@@ -70,6 +94,7 @@ pub struct Launcher {
     pub dirty: bool,
     pub pending_open: Option<PathBuf>,
     pub pending_generate: bool,
+    pub generating: bool,
 }
 
 impl Launcher {
@@ -85,6 +110,7 @@ impl Launcher {
             dirty: true,
             pending_open: None,
             pending_generate: false,
+            generating: false,
         };
         launcher.clamp_form();
         launcher.replays = lists::scan_replays(root);
@@ -153,27 +179,52 @@ impl Launcher {
             .unwrap_or("-")
     }
 
+    pub fn source_label(&self) -> &'static str {
+        self.form.source.label()
+    }
+
+    pub fn cycle_source(&mut self) {
+        self.form.source = self.form.source.cycle();
+        self.dirty = true;
+    }
+
     pub fn build_request(&self, root: &Path) -> Result<GenerateRequest, String> {
         if self.scenarios.is_empty() {
             return Err("no scenarios under content/scenarios".to_string());
         }
-        if self.demos.is_empty() {
-            return Err("no demo scripts under content/demos".to_string());
-        }
         let scenario = self.scenario_name().to_string();
-        let demo = self.demo_name().to_string();
-        let out = generate::output_path(root, &scenario, &demo, self.form.seed);
-        Ok(GenerateRequest {
-            scenario,
-            demo,
-            seed: self.form.seed,
-            out,
-        })
+        let seed = self.form.seed;
+        match self.form.source {
+            GenerateSource::Demo => {
+                if self.demos.is_empty() {
+                    return Err("no demo scripts under content/demos".to_string());
+                }
+                let demo = self.demo_name().to_string();
+                let out = generate::output_path(root, &scenario, Some(&demo), seed);
+                Ok(GenerateRequest::Demo {
+                    scenario,
+                    demo,
+                    seed,
+                    out,
+                })
+            }
+            GenerateSource::Bots => {
+                let out = generate::output_path(root, &scenario, None, seed);
+                Ok(GenerateRequest::Bots {
+                    scenario,
+                    seed,
+                    out,
+                })
+            }
+        }
     }
 
     pub fn request_generate(&mut self) {
+        if self.generating {
+            return;
+        }
         self.pending_generate = true;
-        self.status = "generating...".to_string();
+        self.status = "starting generation...".to_string();
         self.dirty = true;
     }
 
@@ -194,3 +245,7 @@ fn cycle_index(index: &mut usize, len: usize, delta: isize) {
     }
     *index = ((*index as isize + delta).rem_euclid(len as isize)) as usize;
 }
+
+#[cfg(test)]
+#[path = "tests.rs"]
+mod tests;

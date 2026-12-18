@@ -3,25 +3,59 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct GenerateRequest {
-    pub scenario: String,
-    pub demo: String,
-    pub seed: u64,
-    pub out: PathBuf,
+pub enum GenerateRequest {
+    Demo {
+        scenario: String,
+        demo: String,
+        seed: u64,
+        out: PathBuf,
+    },
+    Bots {
+        scenario: String,
+        seed: u64,
+        out: PathBuf,
+    },
 }
 
-/// The `sim-cli demo` argument list (without the binary itself).
+impl GenerateRequest {
+    pub fn output(&self) -> &Path {
+        match self {
+            Self::Demo { out, .. } | Self::Bots { out, .. } => out,
+        }
+    }
+}
+
+/// The `sim-cli` argument list (without the binary itself).
 pub fn build_command(request: &GenerateRequest) -> Vec<String> {
-    vec![
-        "demo".to_string(),
-        scenario_path(&request.scenario),
-        "--script".to_string(),
-        demo_path(&request.demo),
-        "--seed".to_string(),
-        request.seed.to_string(),
-        "--out".to_string(),
-        request.out.display().to_string(),
-    ]
+    match request {
+        GenerateRequest::Demo {
+            scenario,
+            demo,
+            seed,
+            out,
+        } => vec![
+            "demo".to_string(),
+            scenario_path(scenario),
+            "--script".to_string(),
+            demo_path(demo),
+            "--seed".to_string(),
+            seed.to_string(),
+            "--out".to_string(),
+            out.display().to_string(),
+        ],
+        GenerateRequest::Bots {
+            scenario,
+            seed,
+            out,
+        } => vec![
+            "bots".to_string(),
+            scenario_path(scenario),
+            "--seed".to_string(),
+            seed.to_string(),
+            "--replay".to_string(),
+            out.display().to_string(),
+        ],
+    }
 }
 
 pub fn scenario_path(scenario: &str) -> String {
@@ -41,16 +75,21 @@ pub fn demo_path(demo: &str) -> String {
 }
 
 /// An unused output path under `<root>/var/replays`.
-pub fn output_path(root: &Path, scenario: &str, demo: &str, seed: u64) -> PathBuf {
-    let stem = Path::new(scenario)
+pub fn output_path(root: &Path, scenario: &str, demo: Option<&str>, seed: u64) -> PathBuf {
+    let scenario = Path::new(scenario)
         .file_stem()
         .map(|value| value.to_string_lossy().to_string())
         .unwrap_or_else(|| scenario.to_string());
-    let demo_stem = Path::new(demo)
-        .file_stem()
-        .map(|value| value.to_string_lossy().to_string())
-        .unwrap_or_else(|| demo.to_string());
-    let base = format!("gen-{stem}-{demo_stem}-{seed}");
+    let base = match demo {
+        Some(demo) => {
+            let demo = Path::new(demo)
+                .file_stem()
+                .map(|value| value.to_string_lossy().to_string())
+                .unwrap_or_else(|| demo.to_string());
+            format!("gen-{scenario}-{demo}-{seed}")
+        }
+        None => format!("gen-{scenario}-bots-{seed}"),
+    };
     let dir = root.join("var/replays");
     let mut path = dir.join(format!("{base}.replay"));
     let mut counter = 2;
@@ -61,21 +100,24 @@ pub fn output_path(root: &Path, scenario: &str, demo: &str, seed: u64) -> PathBu
     path
 }
 
-/// Explicit config path, the binary next to the viewer, or a workspace build.
-pub fn locate_cli(root: &Path, explicit: &str) -> Option<PathBuf> {
-    if !explicit.is_empty() {
-        let path = PathBuf::from(explicit);
-        return path.is_file().then_some(path);
-    }
-    let mut candidates = Vec::new();
+pub fn cli_candidates(root: &Path) -> Vec<PathBuf> {
+    let mut candidates = vec![root.join("target/release/sim-cli")];
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             candidates.push(dir.join("sim-cli"));
         }
     }
     candidates.push(root.join("target/debug/sim-cli"));
-    candidates.push(root.join("target/release/sim-cli"));
-    candidates.into_iter().find(|path| path.is_file())
+    candidates
+}
+
+/// Explicit config path, the release build, or a fallback development binary.
+pub fn locate_cli(root: &Path, explicit: &str) -> Option<PathBuf> {
+    if !explicit.is_empty() {
+        let path = PathBuf::from(explicit);
+        return path.is_file().then_some(path);
+    }
+    cli_candidates(root).into_iter().find(|path| path.is_file())
 }
 
 pub fn run(cli: &Path, args: &[String]) -> Result<(), String> {
@@ -108,8 +150,8 @@ pub fn run(cli: &Path, args: &[String]) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    fn request() -> GenerateRequest {
-        GenerateRequest {
+    fn demo_request() -> GenerateRequest {
+        GenerateRequest::Demo {
             scenario: "basic3v3".to_string(),
             demo: "basic".to_string(),
             seed: 42,
@@ -117,9 +159,17 @@ mod tests {
         }
     }
 
+    fn bots_request() -> GenerateRequest {
+        GenerateRequest::Bots {
+            scenario: "basic3v3".to_string(),
+            seed: 42,
+            out: PathBuf::from("var/replays/gen-bots.replay"),
+        }
+    }
+
     #[test]
-    fn command_contains_every_generation_flag() {
-        let args = build_command(&request());
+    fn demo_command_contains_every_generation_flag() {
+        let args = build_command(&demo_request());
         assert_eq!(args[0], "demo");
         assert_eq!(args[1], "content/scenarios/basic3v3.json");
         assert!(args
@@ -132,23 +182,55 @@ mod tests {
     }
 
     #[test]
+    fn bots_command_uses_scripted_agent_generation() {
+        let args = build_command(&bots_request());
+        assert_eq!(args[0], "bots");
+        assert_eq!(args[1], "content/scenarios/basic3v3.json");
+        assert!(args.windows(2).any(|pair| pair == ["--seed", "42"]));
+        assert!(args
+            .windows(2)
+            .any(|pair| pair == ["--replay", "var/replays/gen-bots.replay"]));
+    }
+
+    #[test]
     fn command_keeps_explicit_scenario_paths() {
-        let mut request = request();
-        request.scenario = "content/scenarios/charge_zone3v3.json".to_string();
+        let mut request = demo_request();
+        if let GenerateRequest::Demo { scenario, .. } = &mut request {
+            *scenario = "content/scenarios/charge_zone3v3.json".to_string();
+        }
         let args = build_command(&request);
         assert_eq!(args[1], "content/scenarios/charge_zone3v3.json");
+    }
+
+    #[test]
+    fn release_cli_is_preferred_over_debug_builds() {
+        let root = Path::new("/workspace");
+        let candidates = cli_candidates(root);
+        let release = candidates
+            .iter()
+            .position(|path| path == &root.join("target/release/sim-cli"))
+            .expect("release candidate");
+        let debug = candidates
+            .iter()
+            .position(|path| path == &root.join("target/debug/sim-cli"))
+            .expect("debug candidate");
+        assert!(release < debug);
     }
 
     #[test]
     fn output_paths_do_not_overwrite() {
         let root = std::env::temp_dir().join(format!("sim-viewer-gen-{}", std::process::id()));
         std::fs::remove_dir_all(&root).ok();
-        let first = output_path(&root, "basic3v3", "basic", 7);
+        let first = output_path(&root, "basic3v3", Some("basic"), 7);
         std::fs::create_dir_all(first.parent().unwrap()).expect("dir");
         std::fs::write(&first, b"x").expect("file");
-        let second = output_path(&root, "basic3v3", "basic", 7);
+        let second = output_path(&root, "basic3v3", Some("basic"), 7);
+        let bots = output_path(&root, "basic3v3", None, 7);
         let _ = std::fs::remove_dir_all(&root);
         assert_ne!(first, second);
         assert!(second.to_string_lossy().ends_with("-2.replay"));
+        assert!(bots
+            .to_string_lossy()
+            .ends_with("gen-basic3v3-bots-7.replay"));
     }
 }
