@@ -67,6 +67,7 @@ described in `docs/ideas/bots-and-nn.md`.
 | [motion-provider.md](contracts/motion-provider.md) |
 | [content.md](contracts/content.md) |
 | [replay.md](contracts/replay.md) |
+| [synthetic-agents.md](contracts/synthetic-agents.md) |
 
 ## Boundaries
 

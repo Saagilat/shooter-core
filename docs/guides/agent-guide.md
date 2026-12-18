@@ -2,6 +2,8 @@
 
 How scripted agents use the player-legal gameplay contract. The implementation is
 `server/agents`; it does not depend on core state or motion-provider internals.
+The exact agent-boundary signatures are in
+[`../architecture/contracts/synthetic-agents.md`](../architecture/contracts/synthetic-agents.md).
 
 ## Pipeline
 

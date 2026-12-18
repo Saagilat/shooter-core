@@ -50,7 +50,8 @@ not a game client.
 - [`../architecture/systems.md`](../architecture/systems.md) — systems,
   responsibilities, data flow, layout.
 - [`../architecture/contracts/`](../architecture/contracts/) — full boundary
-  signatures and semantics.
+  signatures and semantics, including
+  [`synthetic-agents.md`](../architecture/contracts/synthetic-agents.md).
 - [`../guides/provider-guide.md`](../guides/provider-guide.md) — implementing a
   motion provider.
 - [`../roadmap.md`](../roadmap.md) — current and planned work.

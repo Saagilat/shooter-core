@@ -1,6 +1,7 @@
 # Bots and NN
 
-The scripted synthetic-agent stack lives in `server/agents`; see
+The scripted synthetic-agent stack lives in `server/agents`; see the
+[agent contract](../architecture/contracts/synthetic-agents.md) and
 [`../guides/agent-guide.md`](../guides/agent-guide.md). The viewer launcher can
 generate and open single-round bot replays. Encoder, NN and training
 remain parked, with the old code archived on `archive/agents-training`. Bots and
