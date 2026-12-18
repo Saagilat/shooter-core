@@ -233,14 +233,19 @@ impl Match {
         }
     }
 
+    /// Record observations already built for the current tick.
+    pub fn record_observations_from(&mut self, observations: &[Observation]) {
+        if !self.recording {
+            return;
+        }
+        self.recorder.record_observations(self.tick(), observations);
+    }
+
     pub fn record_observations(&mut self) {
         if !self.recording {
             return;
         }
-        let tick = self.tick();
-        let observations: Vec<Observation> = (0..self.agents.len())
-            .map(|index| self.observe(index))
-            .collect();
-        self.recorder.record_observations(tick, &observations);
+        let observations = self.observe_all();
+        self.record_observations_from(&observations);
     }
 }

@@ -2,10 +2,15 @@
 use super::Match;
 use crate::geom::line_blocked;
 use crate::protocol::SoundCue;
+use sim_contract::HitPose;
 
 impl Match {
-    pub(crate) fn sound_cues(&self, listener: usize) -> Vec<SoundCue> {
-        let origin = self.cam(listener);
+    pub(crate) fn sound_cues_with_poses(
+        &self,
+        listener: usize,
+        poses: &[HitPose],
+    ) -> Vec<SoundCue> {
+        let origin = poses[listener].cam;
         let listener_yaw = self.agents[listener].yaw;
         let sectors = self.sound.sectors.max(1);
         (0..self.agents.len())
@@ -16,8 +21,7 @@ impl Match {
                 if radius <= 0.0 {
                     return None;
                 }
-                let pose = self.hit_pose(agent);
-                let target = pose.cam;
+                let target = poses[source].cam;
                 let distance = origin.distance(target);
                 let blocked = line_blocked(origin, target, &self.walls);
                 let effective = if blocked {

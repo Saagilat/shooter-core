@@ -146,6 +146,7 @@ impl Range {
             self.max_distance_m,
             &self.walls,
             &[target],
+            None,
         )
         .shot;
         self.apply_damage(shot)

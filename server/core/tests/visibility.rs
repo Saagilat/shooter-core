@@ -83,6 +83,7 @@ fn exposed_lower_part_can_be_shot() {
         100.0,
         &walls,
         std::slice::from_ref(&TargetBody::from_pose(target)),
+        None,
     );
     assert_eq!(result.victim, Some(0));
     assert_eq!(result.shot.kind, ShotKind::Hit);

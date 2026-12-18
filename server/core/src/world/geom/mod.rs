@@ -83,13 +83,22 @@ pub fn part_center(pose: &HitPose, name: &str) -> Option<DVec3> {
 }
 
 pub fn visible(origin: DVec3, target: DVec3, yaw_deg: f64, fov_deg: f64, walls: &[Wall]) -> bool {
+    visible_with_forward(origin, target, forward(yaw_deg, 0.0), fov_deg, walls)
+}
+
+pub(crate) fn visible_with_forward(
+    origin: DVec3,
+    target: DVec3,
+    forward: DVec3,
+    fov_deg: f64,
+    walls: &[Wall],
+) -> bool {
     let delta = target - origin;
     let distance = delta.length();
     if distance < 1e-6 {
         return true;
     }
     let dir = delta / distance;
-    let forward = forward(yaw_deg, 0.0);
     if forward.dot(dir).clamp(-1.0, 1.0).acos().to_degrees() > fov_deg * 0.5 {
         return false;
     }

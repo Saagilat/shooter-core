@@ -160,6 +160,7 @@ fn verify_observations(
     cursor: &mut usize,
     tick: u64,
 ) -> Result<(), ReplayError> {
+    let mut observations = None;
     while let Some(frame) = replay.observations.get(*cursor) {
         if frame.tick > tick {
             break;
@@ -176,8 +177,8 @@ fn verify_observations(
                 frame.agent
             )));
         }
-        let actual = game.observe(frame.agent);
-        if actual != frame.observation {
+        let actual = &observations.get_or_insert_with(|| game.observe_all())[frame.agent];
+        if actual != &frame.observation {
             return Err(ReplayError::Mismatch {
                 tick,
                 detail: format!("observation for agent {} differs", frame.agent),

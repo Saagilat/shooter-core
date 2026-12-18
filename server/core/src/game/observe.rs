@@ -2,20 +2,42 @@
 use super::Match;
 use crate::protocol::{ContactView, ObjectiveView, Observation, SelfView, OBSERVATION_VERSION};
 use crate::visibility::body_visible;
+use glam::DVec3;
+use sim_contract::HitPose;
 
 impl Match {
     pub fn observe(&self, index: usize) -> Observation {
-        let me = self.self_view(index);
+        let poses = self.all_hit_poses();
+        self.observe_with_poses(index, &poses)
+    }
+
+    /// Build every roster observation while evaluating each hit pose only once.
+    pub fn observe_all(&self) -> Vec<Observation> {
+        let poses = self.all_hit_poses();
+        (0..self.agents.len())
+            .map(|index| self.observe_with_poses(index, &poses))
+            .collect()
+    }
+
+    fn all_hit_poses(&self) -> Vec<HitPose> {
+        self.agents
+            .iter()
+            .map(|agent| self.hit_pose(agent))
+            .collect()
+    }
+
+    fn observe_with_poses(&self, index: usize, poses: &[HitPose]) -> Observation {
+        let me = self.self_view(index, &poses[index]);
         let mut teammates = Vec::new();
         let mut enemies = Vec::new();
         for (other, agent) in self.agents.iter().enumerate() {
             if other == index || !agent.alive {
                 continue;
             }
-            if !self.visible(index, other) {
+            if !self.visible_with_pose(index, other, poses[index].cam, &poses[other]) {
                 continue;
             }
-            let view = self.contact_view(other);
+            let view = self.contact_view(other, &poses[other]);
             if agent.team == me.state.team {
                 teammates.push(view);
             } else {
@@ -28,17 +50,16 @@ impl Match {
             me,
             teammates,
             enemies,
-            sounds: self.sound_cues(index),
+            sounds: self.sound_cues_with_poses(index, poses),
             objective: self.objective_view(),
         }
     }
 
-    fn self_view(&self, index: usize) -> SelfView {
+    fn self_view(&self, index: usize, pose: &HitPose) -> SelfView {
         let agent = &self.agents[index];
-        let eye = self.cam(index);
         SelfView {
             state: agent.private_state(),
-            cam: [eye.x, eye.y, eye.z],
+            cam: [pose.cam.x, pose.cam.y, pose.cam.z],
             mag: self.weapon.mag,
             zoom: self.sight.zoom(),
             weapon_offset: {
@@ -49,13 +70,12 @@ impl Match {
                 let (yaw, pitch) = crate::aim::sway_offset(agent);
                 [yaw, pitch]
             },
-            pose: self.hit_pose(agent),
+            pose: pose.clone(),
         }
     }
 
-    fn contact_view(&self, index: usize) -> ContactView {
+    fn contact_view(&self, index: usize, pose: &HitPose) -> ContactView {
         let agent = &self.agents[index];
-        let pose = self.hit_pose(agent);
         ContactView {
             agent: index,
             team: agent.team,
@@ -68,7 +88,7 @@ impl Match {
             crouch_amount: agent.crouch_amount,
             drone_active: agent.drone_active,
             drone_pos: [agent.drone_pos.x, agent.drone_pos.y, agent.drone_pos.z],
-            pose,
+            pose: pose.clone(),
         }
     }
 
@@ -88,20 +108,35 @@ impl Match {
     }
 
     pub fn visible(&self, index: usize, other: usize) -> bool {
-        let target = &self.agents[other];
-        let pose = self.hit_pose(target);
+        let viewer_cam = self.cam(index);
+        let target_pose = self.hit_pose(&self.agents[other]);
+        self.visible_with_pose(index, other, viewer_cam, &target_pose)
+    }
+
+    fn visible_with_pose(
+        &self,
+        index: usize,
+        other: usize,
+        viewer_cam: DVec3,
+        target_pose: &HitPose,
+    ) -> bool {
         let hit_parts = self.hit_parts_at(other);
         if body_visible(
-            self.cam(index),
+            viewer_cam,
             self.agents[index].yaw,
             self.effective_fov(index),
-            &pose,
+            target_pose,
             hit_parts,
             &self.walls,
         ) {
             return true;
         }
         // The drone can reveal a contact whose body is hidden from the camera.
-        crate::drone::sees(&self.agents[index], pose.cam, self.fov_deg, &self.walls)
+        crate::drone::sees(
+            &self.agents[index],
+            target_pose.cam,
+            self.fov_deg,
+            &self.walls,
+        )
     }
 }

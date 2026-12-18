@@ -78,6 +78,7 @@ pub(super) fn shot_traces(
             max_distance_m,
             walls,
             &targets,
+            Some(*from),
         );
         traces.push(ShotTrace {
             tick: event.tick,

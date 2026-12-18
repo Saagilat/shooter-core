@@ -16,6 +16,14 @@ struct PendingShot {
 }
 
 pub fn shoot_all(m: &mut Match, actions: &[ActionPacket]) {
+    let shooters: Vec<usize> = actions
+        .iter()
+        .enumerate()
+        .filter_map(|(index, action)| can_shoot(m, index, *action).then_some(index))
+        .collect();
+    if shooters.is_empty() {
+        return;
+    }
     let targets: Vec<TargetBody> = m
         .agents
         .iter()
@@ -27,12 +35,8 @@ pub fn shoot_all(m: &mut Match, actions: &[ActionPacket]) {
         .collect();
     let mut pending = Vec::new();
 
-    for (index, action) in actions.iter().enumerate() {
-        if !can_shoot(m, index, *action) {
-            continue;
-        }
-        let pose = &targets[index].pose;
-        let muzzle = pose.muzzle;
+    for index in shooters {
+        let muzzle = targets[index].pose.muzzle;
         let (weapon_yaw, weapon_pitch) = crate::aim::direction(&m.agents[index]);
         let aim = forward(weapon_yaw, weapon_pitch);
         let barrel_start = muzzle - aim * m.body_at(index).weapon_barrel_from_muzzle_m;
@@ -40,16 +44,13 @@ pub fn shoot_all(m: &mut Match, actions: &[ActionPacket]) {
         let direction = aim;
         crate::aim::add_recoil(&mut m.agents[index], &m.weapon, &m.sight);
         let result = if blocked.is_none() {
-            let mut shot_targets = targets.clone();
-            if let Some(target) = shot_targets.get_mut(index) {
-                target.alive = false;
-            }
             Some(resolve_targets(
                 muzzle,
                 direction,
                 m.max_distance(),
                 &m.walls,
-                &shot_targets,
+                &targets,
+                Some(index),
             ))
         } else {
             None

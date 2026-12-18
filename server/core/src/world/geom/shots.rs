@@ -30,6 +30,7 @@ pub fn resolve_targets(
     max_distance: f64,
     walls: &[Wall],
     targets: &[TargetBody],
+    exclude_agent: Option<usize>,
 ) -> TargetShot {
     let ray = Ray::new(origin, direction);
     let mut best = Shot {
@@ -54,7 +55,7 @@ pub fn resolve_targets(
     }
 
     for (index, target) in targets.iter().enumerate() {
-        if !target.alive {
+        if Some(index) == exclude_agent || !target.alive {
             continue;
         }
         if let Some((part, toi)) = hit_target(&ray, &target.pose, best.distance) {
